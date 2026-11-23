@@ -2,5 +2,5 @@
 aws-cli = { version = "2", symlink_bins = "true" }
 "github:herdrdev/herdr" = "latest"
 node = "24"
-pnpm = "10"
+pnpm = "12"
 starship = "1"
