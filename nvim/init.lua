@@ -40,25 +40,11 @@ opt.timeoutlen     = 600
 opt.mouse          = "a"           -- 慣れるまではマウスも使える
 
 --------------------------------------------------------------------------------
--- クリップボード（WSL）
---   y / p が Windows のクリップボードとつながる。
---   コピーは clip.exe（UTF-16 に変換して日本語の文字化けを防ぐ）、
---   貼り付けは powershell.exe。:h clipboard-wsl の例をもとにしている。
+-- クリップボード
+--   y / p が Windows のクリップボードとつながる。WSL では PATH の
+--   win32yank.exe（mise で導入）を Neovim が自動で使う。
+--   clip.exe / powershell.exe を使うと日本語が化け、1 回 1 秒かかる
 --------------------------------------------------------------------------------
-if vim.fn.has("wsl") == 1 then
-    vim.g.clipboard = {
-        name = "WslClipboard",
-        copy = {
-            ["+"] = { "sh", "-c", "iconv -f utf-8 -t utf-16le | clip.exe" },
-            ["*"] = { "sh", "-c", "iconv -f utf-8 -t utf-16le | clip.exe" },
-        },
-        paste = {
-            ["+"] = 'powershell.exe -NoLogo -NoProfile -c [Console]::Out.Write($(Get-Clipboard -Raw).tostring().replace("`r", ""))',
-            ["*"] = 'powershell.exe -NoLogo -NoProfile -c [Console]::Out.Write($(Get-Clipboard -Raw).tostring().replace("`r", ""))',
-        },
-        cache_enabled = 0,
-    }
-end
 opt.clipboard = "unnamedplus"
 
 --------------------------------------------------------------------------------

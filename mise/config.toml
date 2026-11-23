@@ -1,5 +1,6 @@
 [tools]
 aws-cli = { version = "2", symlink_bins = "true" }
+"github:equalsraf/win32yank" = { version = "latest", rename_exe = "win32yank.exe" }
 "github:herdrdev/herdr" = "latest"
 node = "24"
 pnpm = "12"
