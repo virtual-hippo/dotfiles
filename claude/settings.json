@@ -1,16 +1,6 @@
 {
+  "cleanupPeriodDays": 365,
   "model": "opus",
-  "enabledPlugins": {
-    "rust-analyzer-lsp@claude-plugins-official": true
-  },
-  "effortLevel": "high",
-  "tui": "fullscreen",
-  "statusLine": {
-    "type": "command",
-    "command": "~/.claude/statusline.py",
-    "padding": 0,
-    "refreshInterval": 30
-  },
   "hooks": {
     "SessionStart": [
       {
@@ -25,5 +15,16 @@
       }
     ]
   },
-  "cleanupPeriodDays": 365
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/statusline.py",
+    "padding": 0,
+    "refreshInterval": 30
+  },
+  "enabledPlugins": {
+    "rust-analyzer-lsp@claude-plugins-official": true
+  },
+  "effortLevel": "high",
+  "tui": "fullscreen",
+  "agentPushNotifEnabled": true
 }
