@@ -100,6 +100,15 @@ require("lazy").setup({
         "mason-org/mason.nvim",
         opts = {},
     },
+}, {
+    -- lazy.nvim は起動時に runtimepath を作り直し、Ubuntu（apt）版が
+    -- tree-sitter パーサーを置く /usr/lib/x86_64-linux-gnu/nvim を落とす。
+    -- 落とすとヘルプや :Tutor が「Parser could not be created」で開けない
+    performance = {
+        rtp = {
+            paths = vim.fn.glob("/usr/lib/*/nvim", true, true),
+        },
+    },
 })
 
 --------------------------------------------------------------------------------
