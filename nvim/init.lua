@@ -38,6 +38,7 @@ opt.undofile       = true          -- 閉じても undo できる
 opt.updatetime     = 250
 opt.timeoutlen     = 600
 opt.mouse          = "a"           -- 慣れるまではマウスも使える
+opt.completeopt    = "menuone,noinsert,popup" -- 補完は先頭を選んだ状態で出し、確定するまで挿入しない
 
 --------------------------------------------------------------------------------
 -- クリップボード
@@ -138,10 +139,14 @@ vim.api.nvim_create_autocmd("LspAttach", {
         map("gd", vim.lsp.buf.definition, "定義へジャンプ")
         map("<Leader>d", vim.diagnostic.open_float, "診断の詳細")
 
-        -- 補完: 入力中に候補が出る
-        --   <C-n> / <C-p> で選ぶ、<C-y> で確定、<C-e> で閉じる
+        -- 補完: 入力中に候補が出る（VSCode 風）
+        --   先頭の候補が選ばれた状態で出る。<Tab> で確定、<C-n> / <C-p>（↓ / ↑）で選び直す、<C-e> で閉じる
+        --   候補が出ていないときの <Tab> は普通のタブ
         if client and client:supports_method("textDocument/completion") then
             vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
+            vim.keymap.set("i", "<Tab>", function()
+                return vim.fn.pumvisible() == 1 and "<C-y>" or "<Tab>"
+            end, { buffer = ev.buf, expr = true, desc = "補完を確定" })
         end
 
         -- 保存時に rustfmt で整形（VSCode の formatOnSave と同じ）
