@@ -5,8 +5,8 @@
 #
 # 例:
 #   ~/misc │  main ✓
-#  󰚩 Opus 5.5 [high] │  ████░░░░░░ 42% 84k │  5h 63%(2h15m) 7d 18%(3d6h) │  91%(43m) │ +120 -8 │  38m │ ~$1.84
-#  - 42% 84k: コンテキストの使用率（母数は auto-compact の窓）と使用トークン数
+#  󰚩 Opus 5.5 [high] │  ██░░░░░░░░ 16% 164k/1000k │  5h 63%(2h15m) 7d 18%(3d6h) │  91%(43m) │ +120 -8 │  38m │ ~$1.84
+#  - 16% 164k/1000k: コンテキストの使用率と使用トークン数 / モデルの上限
 #  - 5h 63%(2h15m): 5 時間枠の使用率（リセットまでの時間）。7d は 7 日枠
 #  - 91%(43m): プロンプトキャッシュのヒット率（切れるまでの時間）。切れたら cold
 #  - +120 -8: 追加・削除した行数。38m: 経過時間。~$1.84: 概算コスト
@@ -105,15 +105,19 @@ if g("fast_mode"): m += f" {YEL}fast{R}"
 if g("vim", "mode"): m += f" {DIM}{g('vim','mode')}{R}"
 l2 = [m]
 
-# used_percentage の母数は auto-compact の窓（/context の「Auto-compact window」）で、
-# context_window_size（モデルの上限）とは違う。誤解しないよう上限は出さず、使用トークン数を出す。
+# 使用率は「使用トークン数 / モデルの上限（context_window_size）」で自前で計算する。
+# used_percentage の母数は auto-compact の窓（既定 400k）で、上限とずれるため。
+# トークン数が取れないときだけ used_percentage を使う。
 ctx = g("context_window", "used_percentage")
+size = g("context_window", "context_window_size")
 cu = g("context_window", "current_usage")
+t = 0
+if isinstance(cu, dict):
+    t = sum(cu.get(k) or 0 for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+if t and size:
+    ctx = t / size * 100
 if ctx is not None:
-    used = ""
-    if isinstance(cu, dict):
-        t = sum(cu.get(k) or 0 for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
-        if t: used = f" {DIM}{t/1000:.0f}k{R}"
+    used = f" {DIM}{t/1000:.0f}k/{int(size)//1000}k{R}" if t and size else ""
     l2.append(f" {color(ctx)}{bar(ctx)} {ctx:.0f}%{R}{used}")
 else:
     l2.append(f"{DIM} --{R}")
