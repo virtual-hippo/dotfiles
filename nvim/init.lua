@@ -89,6 +89,35 @@ require("lazy").setup({
         opts = {},
     },
 
+    -- 開いているファイル（バッファ）を上にタブで並べる。マウスで選べる
+    --   <S-h> / <S-l> で前 / 次のタブ、<Leader>x で閉じる
+    {
+        "akinsho/bufferline.nvim",
+        event = "VeryLazy",
+        opts = {
+            options = {
+                show_buffer_icons = false, -- Nerd Font なしでも崩れないように
+                always_show_bufferline = true,
+            },
+        },
+    },
+
+    -- fzf でファイルを探して開く（fzf / fd / ripgrep は mise で導入）
+    --   <Leader>f ファイル   <Leader>b 開いているファイル   <Leader>g 中身を検索
+    --   一覧では打って絞り込み、<C-n> / <C-p>（↓ / ↑）で選び、<CR> で開く
+    {
+        "ibhagwan/fzf-lua",
+        cmd = "FzfLua",
+        keys = {
+            { "<Leader>f", "<Cmd>FzfLua files<CR>", desc = "ファイルを開く" },
+            { "<Leader>b", "<Cmd>FzfLua buffers<CR>", desc = "開いているファイルから選ぶ" },
+            { "<Leader>g", "<Cmd>FzfLua live_grep<CR>", desc = "中身を検索" },
+        },
+        opts = {
+            defaults = { file_icons = false },
+        },
+    },
+
     -- LSP サーバーのインストーラー（:Mason）。rust-analyzer は rustup 版を使う（下の LSP 設定を参照）
     {
         "mason-org/mason.nvim",
@@ -219,6 +248,11 @@ map("v", "<", "<gv")
 map("v", ">", ">gv")
 
 map("n", "<Leader>e", "<Cmd>Explore<CR>", { desc = "ファイル一覧" })
+
+-- 開いているファイル（バッファ）の切り替え。上のタブと対応する
+map("n", "<S-h>", "<Cmd>bprevious<CR>", { desc = "前のファイル" })
+map("n", "<S-l>", "<Cmd>bnext<CR>", { desc = "次のファイル" })
+map("n", "<Leader>x", "<Cmd>bdelete<CR>", { desc = "ファイルを閉じる" })
 
 --------------------------------------------------------------------------------
 -- 自動コマンド
