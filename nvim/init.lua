@@ -81,7 +81,7 @@ require("lazy").setup({
         opts = {},
     },
 
-    -- LSP サーバーのインストーラー（:Mason）。rust-analyzer はここから入れている
+    -- LSP サーバーのインストーラー（:Mason）。rust-analyzer は rustup 版を使う（下の LSP 設定を参照）
     {
         "mason-org/mason.nvim",
         opts = {},
@@ -109,7 +109,10 @@ require("lazy").setup({
 vim.env.PATH = vim.fn.stdpath("data") .. "/mason/bin:" .. vim.env.PATH
 
 vim.lsp.config("rust_analyzer", {
-    cmd = { "rust-analyzer" },
+    -- Mason 版ではなく rustup 版を使う。rustup 版は rust-toolchain.toml を読み、
+    -- そのツールチェーン用の rust-analyzer を起動する（Mason の最新版は古い
+    -- ツールチェーンを「outdated」と警告するため。AtCoder は 1.89.0 固定）
+    cmd = { vim.fn.expand("~/.cargo/bin/rust-analyzer") },
     filetypes = { "rust" },
     -- Cargo.lock（workspace のルート）を優先。なければ近い Cargo.toml
     root_markers = { "Cargo.lock", "Cargo.toml" },
