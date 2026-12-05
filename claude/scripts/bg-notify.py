@@ -3,6 +3,8 @@
 止まったら、Windows のトースト通知を出す。WSL から使う。
 
 - 対象は cwd が `.claude/worktrees/` の下にあるセッションだけ。手元で開いているセッションでは何もしない。
+- 許可待ちと質問は、閉じるまで右下に残るリマインダー扱いで出す（応答不可（集中モード）の間も出る）。
+  完了はふつうの通知（応答不可の間は通知センターに入るだけ）。
 - 入力待ちのときは、最後の返事の最終行を見て「完了」か「質問」かを見分ける。
   最終行が `完了: 〇〇` / `質問: 〇〇` なら、その中身を通知に出す。ないときは「止まっています」と出す。
 - 失敗しても終了コード 0 で返し、セッションを止めない。
@@ -30,12 +32,18 @@ PS_TOAST = PS_DECODE + r"""
 function X($s) { [Security.SecurityElement]::Escape((D $s)) }
 [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] > $null
 [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] > $null
-$xml = @"
-<toast><visual><binding template="ToastGeneric">
+$body = @"
+<visual><binding template="ToastGeneric">
 <text>$(X '{title}')</text><text>$(X '{line1}')</text><text>$(X '{line2}')</text>
 <text placement="attribution">$(X '{attribution}')</text>
-</binding></visual></toast>
+</binding></visual>
 "@
+# リマインダーは閉じるボタンがないと残らない
+if ((D '{urgent}') -eq '1') {
+  $xml = '<toast scenario="reminder">' + $body + '<actions><action content="閉じる" arguments="dismiss" activationType="system"/></actions><audio src="ms-winsoundevent:Notification.Reminder"/></toast>'
+} else {
+  $xml = '<toast>' + $body + '</toast>'
+}
 $doc = New-Object Windows.Data.Xml.Dom.XmlDocument
 $doc.LoadXml($xml)
 $app = D '{app}'
@@ -118,17 +126,17 @@ def last_mark(transcript: str) -> tuple[str, str] | None:
     return None
 
 
-def message(data: dict, name: str) -> tuple[str, str, str]:
-    """(見出し, 一行目, 二行目) を返す。"""
+def message(data: dict, name: str) -> tuple[str, str, str, bool]:
+    """(見出し, 一行目, 二行目, 急ぎか) を返す。急ぎはリマインダー扱いで出す。"""
     req = f"依頼: {name}"
     if data.get("notification_type") == "permission_prompt":
-        return "許可待ちで止まっています", req, "許可するか決めると続きます"
+        return "許可待ちで止まっています", req, "許可するか決めると続きます", True
     mark = last_mark(data.get("transcript_path", ""))
     if mark and mark[0] == "完了":
-        return "完了しました", mark[1], req
+        return "完了しました", mark[1], req, False
     if mark and mark[0] == "質問":
-        return "質問があります", mark[1], req
-    return "止まっています", req, "終わったか、質問で止まっています"
+        return "質問があります", mark[1], req, True
+    return "止まっています", req, "終わったか、質問で止まっています", True
 
 
 def main() -> None:
@@ -151,9 +159,9 @@ def main() -> None:
     s = find_session(data.get("session_id", ""))
     name = s.get("name", "").removeprefix(args.name_prefix) or "（名前なし）"
     sid = s.get("id") or data.get("session_id", "")[:8]
-    title, line1, line2 = message(data, name)
+    title, line1, line2, urgent = message(data, name)
     try:
-        run_ps(fill(PS_TOAST, app=args.app_id, title=title, line1=line1, line2=line2,
+        run_ps(fill(PS_TOAST, app=args.app_id, title=title, line1=line1, line2=line2, urgent="1" if urgent else "0",
                     attribution=f"claude attach {sid}"))
     except OSError:
         pass
