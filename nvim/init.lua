@@ -70,7 +70,8 @@ require("lazy").setup({
         lazy = false,
         priority = 1000,
         config = function()
-            require("tokyonight").setup({ style = "night" })
+            -- transparent: 背景を塗らず、Alacritty の半透過を透かす。浮動ウィンドウは読みやすさのため塗ったまま
+            require("tokyonight").setup({ style = "night", transparent = true })
             vim.cmd.colorscheme("tokyonight")
         end,
     },
