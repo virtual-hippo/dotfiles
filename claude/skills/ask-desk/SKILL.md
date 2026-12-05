@@ -25,7 +25,7 @@ description: 今のプロジェクトの外で片付けたい雑務（メモ、T
 3. 出力された id を控え、ユーザーに一言で報告する。
    - 何を渡したか（一行）と id
    - やり取りが要る依頼（スライドなど）なら、`claude attach <id>` で続けられると添える
-   - 止まっていないかは `claude agents` で見られる
+   - 許可待ちなどで止まると、`claude agents` で `waiting` になる。`claude attach <id>` で答えれば続きから再開する
 
 ## 注意
 
