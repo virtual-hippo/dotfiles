@@ -5,8 +5,8 @@
 #
 # 例:
 #   ~/misc │  main ✓
-#  󰚩 Opus 5.5 [high] │  ████░░░░░░ 42%/200k │  5h 63%(2h15m) 7d 18%(3d6h) │  91%(43m) │ +120 -8 │  38m │ ~$1.84
-#  - 42%/200k: コンテキストの使用率 / 上限
+#  󰚩 Opus 5.5 [high] │  ████░░░░░░ 42% 84k │  5h 63%(2h15m) 7d 18%(3d6h) │  91%(43m) │ +120 -8 │  38m │ ~$1.84
+#  - 42% 84k: コンテキストの使用率（母数は auto-compact の窓）と使用トークン数
 #  - 5h 63%(2h15m): 5 時間枠の使用率（リセットまでの時間）。7d は 7 日枠
 #  - 91%(43m): プロンプトキャッシュのヒット率（切れるまでの時間）。切れたら cold
 #  - +120 -8: 追加・削除した行数。38m: 経過時間。~$1.84: 概算コスト
@@ -105,11 +105,16 @@ if g("fast_mode"): m += f" {YEL}fast{R}"
 if g("vim", "mode"): m += f" {DIM}{g('vim','mode')}{R}"
 l2 = [m]
 
+# used_percentage の母数は auto-compact の窓（/context の「Auto-compact window」）で、
+# context_window_size（モデルの上限）とは違う。誤解しないよう上限は出さず、使用トークン数を出す。
 ctx = g("context_window", "used_percentage")
-size = g("context_window", "context_window_size")
+cu = g("context_window", "current_usage")
 if ctx is not None:
-    sz = f"{DIM}/{int(size)//1000}k{R}" if size else ""
-    l2.append(f" {color(ctx)}{bar(ctx)} {ctx:.0f}%{R}{sz}")
+    used = ""
+    if isinstance(cu, dict):
+        t = sum(cu.get(k) or 0 for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+        if t: used = f" {DIM}{t/1000:.0f}k{R}"
+    l2.append(f" {color(ctx)}{bar(ctx)} {ctx:.0f}%{R}{used}")
 else:
     l2.append(f"{DIM} --{R}")
 
