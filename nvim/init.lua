@@ -150,6 +150,14 @@ vim.api.nvim_create_autocmd("LspAttach", {
         --   先頭の候補が選ばれた状態で出る。<Tab> で確定、<C-n> / <C-p>（↓ / ↑）で選び直す、<C-e> で閉じる
         --   候補が出ていないときの <Tab> は普通のタブ
         if client and client:supports_method("textDocument/completion") then
+            -- 既定では "." や "::" を打ったときしか候補が出ない。英数字と "_" でも出す
+            local triggers = client.server_capabilities.completionProvider.triggerCharacters or {}
+            for c in ("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"):gmatch(".") do
+                if not vim.list_contains(triggers, c) then -- 同じサーバーに 2 つ目のバッファがつながったとき重複させない
+                    table.insert(triggers, c)
+                end
+            end
+            client.server_capabilities.completionProvider.triggerCharacters = triggers
             vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
             vim.keymap.set("i", "<Tab>", function()
                 return vim.fn.pumvisible() == 1 and "<C-y>" or "<Tab>"
