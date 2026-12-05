@@ -82,6 +82,13 @@ require("lazy").setup({
         opts = {},
     },
 
+    -- カッコやクォートを打つと閉じる側も入る。閉じ記号の上で同じ記号を打つと素通りする
+    {
+        "windwp/nvim-autopairs",
+        event = "InsertEnter",
+        opts = {},
+    },
+
     -- LSP サーバーのインストーラー（:Mason）。rust-analyzer は rustup 版を使う（下の LSP 設定を参照）
     {
         "mason-org/mason.nvim",
