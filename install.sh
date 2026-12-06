@@ -36,6 +36,15 @@ link claude/skills/grilling   ~/.claude/skills/grilling
 link claude/skills/ask-desk   ~/.claude/skills/ask-desk
 link nvim                     ~/.config/nvim
 
+# bash: ~/.bashrc はマシンごとに違うのでリンクせず、bash/bashrc を読み込む 1 行だけ足す
+line="if [ -f $DOT/bash/bashrc ]; then . $DOT/bash/bashrc; fi"
+if grep -qF "$line" ~/.bashrc 2>/dev/null; then
+  echo "ok    ~/.bashrc"
+else
+  printf '\n# dotfiles の共通設定（mise・starship など）\n%s\n' "$line" >> ~/.bashrc
+  echo "add   ~/.bashrc"
+fi
+
 # Alacritty（Windows 側の %APPDATA%\alacritty\alacritty.toml）
 if command -v cmd.exe >/dev/null 2>&1; then
   appdata="$(cmd.exe /c 'echo %APPDATA%' 2>/dev/null | tr -d '\r')"

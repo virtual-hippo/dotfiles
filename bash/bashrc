@@ -1,0 +1,33 @@
+# ~/.bashrc から読み込む共通の設定（install.sh が ~/.bashrc に読み込みの 1 行を足す）
+# マシンごとに違う設定は ~/.bashrc に、シークレットは ~/.bashrc.local に書く
+
+# bracketed paste を無効にする
+bind 'set enable-bracketed-paste off'
+
+# mise などの置き場所
+export PATH="$HOME/.local/bin:$PATH"
+
+# mise
+eval "$("$HOME/.local/bin/mise" activate bash)"
+
+# starship（mise で管理。mise activate の後に置く）
+# https://starship.rs/ja-jp/
+export STARSHIP_LOG=error  # /mnt/c などでのスキャン遅延の警告を出さない
+eval "$(starship init bash)"
+
+# Starship のテーマをこのシェルだけで試す: starship-theme <名前> / 引数なしで一覧 / reset で元に戻す
+starship-theme() {
+  local d=~/.config/starship/themes
+  if [[ -z $1 ]]; then ls "$d" | sed 's/\.toml$//'; return; fi
+  if [[ $1 == reset ]]; then unset STARSHIP_CONFIG; return; fi
+  [[ -f $d/$1.toml ]] || { echo "テーマがありません: $1" >&2; return 1; }
+  export STARSHIP_CONFIG=$d/$1.toml
+}
+_starship_theme_complete() { COMPREPLY=($(compgen -W "reset $(ls ~/.config/starship/themes | sed 's/\.toml$//')" -- "${COMP_WORDS[1]}")); }
+complete -F _starship_theme_complete starship-theme
+
+# AtCoder: ac abc488 でコンテストを始める（$ac_target が使えるようになる）
+if [ -f ~/atcoder/scripts/contest.bash ]; then . ~/atcoder/scripts/contest.bash; fi
+
+# シークレットやマシン固有の設定は ~/.bashrc.local に書く（Git に入れない）
+if [ -f ~/.bashrc.local ]; then . ~/.bashrc.local; fi

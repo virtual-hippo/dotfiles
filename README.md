@@ -10,6 +10,7 @@ WSL2（Ubuntu）+ Windows の Alacritty で使っている設定。
 | `claude/settings.json`, `statusline.py` | `~/.claude/` | リンク |
 | `claude/skills/grilling/` | `~/.claude/skills/grilling` | リンク |
 | `nvim/` | `~/.config/nvim` | リンク |
+| `bash/bashrc` | `~/.bashrc` から読み込む | 1 行追記 |
 | `alacritty/alacritty.toml` | `%APPDATA%\alacritty\alacritty.toml` | コピー |
 
 ## 使い方
@@ -31,39 +32,14 @@ git clone https://github.com/virtual-hippo/dotfiles.git ~/dotfiles
 - Neovim: 0.12 以上（`ppa:neovim-ppa/unstable`）。初回起動でプラグインが入る。rust-analyzer は `:MasonInstall rust-analyzer` で入れる。
 - `claude/skills/grilling/` は [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling)（MIT、4ae2317）の写し。更新するときは `SKILL.md` を取り直す。
 
-## .bashrc に追記するもの
+## .bashrc
 
-`.bashrc` はマシンごとに違うので管理しない。以下を `mise activate` → `starship init` の順で追記する。
+`.bashrc` はマシンごとに違うので管理しない。共通の設定（mise・starship・`starship-theme`・AtCoder の `ac` など）は `bash/bashrc` に書き、`install.sh` が `~/.bashrc` の末尾に読み込みの 1 行を足す。
+
+マシン固有の設定は `~/.bashrc` に、シークレットは `~/.bashrc.local`（`bash/bashrc` が読み込む。Git に入れない）に書く。WSL では次を `~/.bashrc` に書く。
 
 ```bash
 # Claude Code（WSL から Windows 側のプロファイルを見に行かせない）
 export CLAUDE_CODE_SKIP_WINDOWS_PROFILE=1
 export USERPROFILE="/mnt/c/Users/<Windows のユーザー名>"
-
-# bracketed paste を無効にする
-bind 'set enable-bracketed-paste off'
-
-# mise などの置き場所
-export PATH="$HOME/.local/bin:$PATH"
-
-# mise
-eval "$(~/.local/bin/mise activate bash)"
-
-# starship（mise で管理。mise activate の後に置く）
-export STARSHIP_LOG=error  # /mnt/c などでのスキャン遅延の警告を出さない
-eval "$(starship init bash)"
-
-# Starship のテーマをこのシェルだけで試す: starship-theme <名前> / 引数なしで一覧 / reset で元に戻す
-starship-theme() {
-  local d=~/.config/starship/themes
-  if [[ -z $1 ]]; then ls "$d" | sed 's/\.toml$//'; return; fi
-  if [[ $1 == reset ]]; then unset STARSHIP_CONFIG; return; fi
-  [[ -f $d/$1.toml ]] || { echo "テーマがありません: $1" >&2; return 1; }
-  export STARSHIP_CONFIG=$d/$1.toml
-}
-_starship_theme_complete() { COMPREPLY=($(compgen -W "reset $(ls ~/.config/starship/themes | sed 's/\.toml$//')" -- "${COMP_WORDS[1]}")); }
-complete -F _starship_theme_complete starship-theme
-
-# シークレットやマシン固有の設定は ~/.bashrc.local に書く（Git に入れない）
-[ -f ~/.bashrc.local ] && . ~/.bashrc.local
 ```
