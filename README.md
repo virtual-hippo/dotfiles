@@ -8,7 +8,7 @@ WSL2（Ubuntu）+ Windows の Alacritty で使っている設定。
 | `starship/themes/` | `~/.config/starship/themes/` | リンク |
 | `mise/config.toml`, `miserc.toml` | `~/.config/mise/` | リンク |
 | `claude/settings.json`, `statusline.py` | `~/.claude/` | リンク |
-| `claude/skills/grilling/` | `~/.claude/skills/grilling` | リンク |
+| `claude/skills/` の各スキル | `~/.claude/skills/<名前>` | リンク |
 | `nvim/` | `~/.config/nvim` | リンク |
 | `bash/bashrc` | `~/.bashrc` から読み込む | 1 行追記 |
 | `alacritty/alacritty.toml` | `%APPDATA%\alacritty\alacritty.toml` | コピー |

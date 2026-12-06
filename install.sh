@@ -34,6 +34,7 @@ link claude/settings.json     ~/.claude/settings.json
 link claude/statusline.py     ~/.claude/statusline.py
 link claude/skills/grilling   ~/.claude/skills/grilling
 link claude/skills/ask-desk   ~/.claude/skills/ask-desk
+link claude/skills/wrapup     ~/.claude/skills/wrapup
 link nvim                     ~/.config/nvim
 
 # bash: ~/.bashrc はマシンごとに違うのでリンクせず、bash/bashrc を読み込む 1 行だけ足す
