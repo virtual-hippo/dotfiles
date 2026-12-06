@@ -210,7 +210,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
 -- AtCoder（cargo-compete）
 --   abc448/src/bin/a.rs を開いて <Leader>t → cargo compete test a
 --                                <Leader>s → cargo compete submit a（提出前にテストも走る）
---   結果は下のターミナルに出る。<Esc><Esc> でノーマルモードへ、:q で閉じる。
+--   結果は下のターミナルに出る。終わったら何かキーを押すと閉じる。
+--   ノーマルモード（実行中は <Esc><Esc>）では q で閉じる。
 --------------------------------------------------------------------------------
 local function compete(sub)
     return function()
@@ -222,8 +223,10 @@ local function compete(sub)
         end
         vim.cmd("write")
         local dir = vim.fn.fnamemodify(file, ":h:h:h") -- src/bin の 2 つ上（コンテストのディレクトリ）
-        vim.cmd("botright 15split")
+        -- 空のバッファを開いてからターミナルにする（split だと元のファイルのバッファがターミナルに置き換わる）
+        vim.cmd("botright 15new")
         vim.fn.jobstart({ "cargo", "compete", sub, problem }, { cwd = dir, term = true })
+        vim.keymap.set("n", "q", "<Cmd>bwipeout!<CR>", { buffer = true, desc = "結果を閉じる" })
         vim.cmd("startinsert")
     end
 end

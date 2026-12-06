@@ -39,7 +39,8 @@
 ## AtCoder（src/bin/<問題>.rs で）
   <Space>t        テスト（cargo compete test）
   <Space>s        提出（cargo compete submit）
-  <Esc><Esc>      結果のターミナルからノーマルモードへ、:q で閉じる
+  結果は下に出る。終わったら何かキーを押すと閉じて元のファイルに戻る
+  <Esc><Esc>      実行中にノーマルモードへ（スクロールできる）。q で閉じる
 
 ## コピー・貼り付け
   v / V           文字 / 行単位で選択 → y でコピー、d で切り取り
