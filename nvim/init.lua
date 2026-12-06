@@ -146,6 +146,27 @@ require("lazy").setup({
 --------------------------------------------------------------------------------
 vim.env.PATH = vim.fn.stdpath("data") .. "/mason/bin:" .. vim.env.PATH
 
+-- 自作ライブラリのスニペット（~/atcoder/snippets/rust.json）を読み込む
+--   lib_dfs のように "lib_" で始まる名前で補完候補に出る。<Tab> で確定すると関数がまるごと入る
+--   出るのは関数を定義できる場所（ファイルの一番外側）だけ（scope = "item"）
+--   ファイルは ~/atcoder/scripts/snippet.sh で作り直す。反映は Neovim の開き直し
+local function load_lib_snippets()
+    local path = vim.fn.expand("~/atcoder/snippets/rust.json")
+    if vim.fn.filereadable(path) == 0 then
+        return {}
+    end
+    local ok, snippets = pcall(vim.json.decode, table.concat(vim.fn.readfile(path), "\n"))
+    if not ok then
+        vim.notify("スニペットの読み込みに失敗: " .. path, vim.log.levels.WARN)
+        return {}
+    end
+    for name, s in pairs(snippets) do
+        s.scope = "item"
+        s.description = s.description or ("ライブラリ: " .. name)
+    end
+    return snippets
+end
+
 vim.lsp.config("rust_analyzer", {
     -- Mason 版ではなく rustup 版を使う。rustup 版は rust-toolchain.toml を読み、
     -- そのツールチェーン用の rust-analyzer を起動する（Mason の最新版は古い
@@ -157,6 +178,7 @@ vim.lsp.config("rust_analyzer", {
     settings = {
         ["rust-analyzer"] = {
             check = { command = "clippy", allTargets = true },
+            completion = { snippets = { custom = load_lib_snippets() } },
         },
     },
 })
