@@ -46,6 +46,15 @@ else
   echo "add   ~/.bashrc"
 fi
 
+# herdr の Claude Code 連携。settings.json の SessionStart フックが呼ぶ hook を入れる。
+# hook は herdr の版と組なのでリポジトリに含めず、そのマシンの herdr に入れさせる
+if command -v herdr >/dev/null 2>&1; then
+  herdr integration install claude >/dev/null
+  echo "ok    herdr integration claude"
+else
+  echo "skip  herdr integration（herdr がないため）"
+fi
+
 # Alacritty（Windows 側の %APPDATA%\alacritty\alacritty.toml）
 if command -v cmd.exe >/dev/null 2>&1; then
   appdata="$(cmd.exe /c 'echo %APPDATA%' 2>/dev/null | tr -d '\r')"
