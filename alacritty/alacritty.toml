@@ -13,8 +13,8 @@ history = 50000
 
 [font]
 size = 12.0
-normal = { family = "Moralerspace Neon", style = "Regular" }
-bold = { family = "Moralerspace Neon", style = "Bold" }
+normal = { family = "UDEV Gothic 35NFLG", style = "Regular" }
+bold = { family = "UDEV Gothic 35NFLG", style = "Bold" }
 
 [cursor]
 style = { shape = "Beam", blinking = "On" }
